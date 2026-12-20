@@ -29,7 +29,8 @@ Dummy package to prevent Cisco repository sync issues when installing native Fir
 %files
 EOF
 
-rpmbuild -bb --define "_rpmdir /tmp/dummy-openh264" /tmp/dummy-openh264/mozilla-openh264.spec
+rpmbuild -bb --define "_topdir /tmp/dummy-openh264" --define "_rpmdir /tmp/dummy-openh264" /tmp/dummy-openh264/mozilla-openh264.spec
+
 dnf5 install -y /tmp/dummy-openh264/x86_64/mozilla-openh264-*.rpm
 rm -rf /tmp/dummy-openh264
 dnf5 remove -y rpm-build
