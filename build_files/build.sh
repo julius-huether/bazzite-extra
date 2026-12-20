@@ -12,8 +12,9 @@ cp -avf "/ctx/system_files"/. /
 # List of rpmfusion packages can be found here:
 # https://mirrors.rpmfusion.org/mirrorlist?path=free/fedora/updates/43/x86_64/repoview/index.html&protocol=https&redirect=1
 
-# this installs a package from fedora repos
-dnf config-manager setopt fedora-cisco-openh264.enabled=1
+# Replace openh264 with noopenh264 to prevent Cisco repo sync issues with native Firefox
+dnf5 swap -y openh264 noopenh264
+
 dnf5 -y copr enable lizardbyte/stable 
 
 dnf5 install -y pcsc-cyberjack AusweisApp2 firefox thunderbird keepassxc sunshine konqueror
