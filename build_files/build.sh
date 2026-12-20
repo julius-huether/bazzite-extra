@@ -12,8 +12,27 @@ cp -avf "/ctx/system_files"/. /
 # List of rpmfusion packages can be found here:
 # https://mirrors.rpmfusion.org/mirrorlist?path=free/fedora/updates/43/x86_64/repoview/index.html&protocol=https&redirect=1
 
-# Replace openh264 with noopenh264 to prevent Cisco repo sync issues with native Firefox
-dnf5 swap -y openh264 noopenh264
+# Create a dummy mozilla-openh264 package so Firefox never fails on Cisco repo sync delays
+dnf5 install -y rpm-build
+mkdir -p /tmp/dummy-openh264
+cat << 'EOF' > /tmp/dummy-openh264/mozilla-openh264.spec
+Name:           mozilla-openh264
+Version:        2.6.0
+Release:        1%{?dist}
+Summary:        Dummy package to satisfy Firefox dependency on Bazzite
+License:        MIT
+Provides:       mozilla-openh264 = %{version}-%{release}
+
+%description
+Dummy package to prevent Cisco repository sync issues when installing native Firefox.
+
+%files
+EOF
+
+rpmbuild -bb --define "_rpmdir /tmp/dummy-openh264" /tmp/dummy-openh264/mozilla-openh264.spec
+dnf5 install -y /tmp/dummy-openh264/x86_64/mozilla-openh264-*.rpm
+rm -rf /tmp/dummy-openh264
+dnf5 remove -y rpm-build
 
 dnf5 -y copr enable lizardbyte/stable 
 
